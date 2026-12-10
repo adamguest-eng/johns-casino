@@ -8,6 +8,11 @@ class SoundBoard {
 
   // Must be called from a tap (iPad rule).
   unlock() {
+    // Play through the iPad's silent switch / silent mode, like a music app does.
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+    } catch (e) {}
+    this._silentTrick();
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AC();
@@ -17,7 +22,31 @@ class SoundBoard {
       this.noise = this._makeNoise();
       this._loadVoices();
     }
-    if (this.ctx.state !== 'running') this.ctx.resume();
+    if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+  }
+
+  // Older iPads: a looping silent <audio> element switches the page into "media playback",
+  // which stops the ringer switch muting the game.
+  _silentTrick() {
+    if (this.silentEl) {
+      if (this.silentEl.paused) this.silentEl.play().catch(() => {});
+      return;
+    }
+    const rate = 8000, n = rate / 2;
+    const buf = new ArrayBuffer(44 + n * 2);
+    const v = new DataView(buf);
+    const str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    str(36, 'data'); v.setUint32(40, n * 2, true);
+    const el = document.createElement('audio');
+    el.src = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    el.loop = true;
+    el.setAttribute('playsinline', '');
+    el.setAttribute('x-webkit-airplay', 'deny');
+    el.play().catch(() => {});
+    this.silentEl = el;
   }
 
   setMuted(m) {

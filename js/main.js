@@ -483,6 +483,11 @@ window.addEventListener('resize', () => {
   renderHistory();
 });
 document.addEventListener('gesturestart', (e) => e.preventDefault());
+// iPads pause sound when you switch apps or lock the screen; any tap brings it back.
+for (const ev of ['pointerdown', 'touchend', 'click']) document.addEventListener(ev, () => sound.unlock(), { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && sound.ctx) sound.ctx.resume().catch(() => {});
+});
 
 // ---------- main loop ----------
 function loop() {
@@ -494,4 +499,4 @@ showTitle();
 loop();
 
 // for testing
-window.__jc = { S, stage, startGame, placeBet, spin };
+window.__jc = { S, stage, startGame, placeBet, spin, sound };
