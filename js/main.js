@@ -1,5 +1,5 @@
 import { CONFIG, LINES } from './config.js';
-import { colourOf, randomPocketIndex, returnFor, betName, oddsText, betNumbers } from './rules.js';
+import { colourOf, randomPocketIndex, returnFor, betName, oddsText, betNumbers, WHEEL_ORDER } from './rules.js';
 import { Stage } from './scene.js';
 import { Board, chipSVG } from './board.js';
 import { sound } from './audio.js';
@@ -27,6 +27,7 @@ const S = {
   history: [],
   stack: [],
   lastPlaced: null,
+  streaks: {},
 };
 
 // ---------- saving ----------
@@ -60,6 +61,7 @@ function startGame(mode, saved = null) {
     return { ...p, balance: s ? s.balance : CONFIG.startingChips, bets: {}, lastBets: s?.lastBets || {}, chip: s?.chip || 5 };
   });
   S.history = saved?.history || [];
+  S.streaks = {};
   S.round = saved?.round || 0;
   save();
   $('#title').classList.add('hidden');
@@ -366,7 +368,9 @@ async function settleUp(n) {
     p.balance += returned;
     return { p, staked, returned, net: returned - staked, big: straightHit || returned - staked >= 100 };
   });
+  const straights = S.players.flatMap((p) => Object.keys(p.bets).filter((k) => betNumbers(k).length === 1).map((k) => betNumbers(k)[0]));
   for (const p of S.players) p.bets = {};
+  for (const r of results) if (r.staked) S.streaks[r.p.id] = r.net > 0 ? (S.streaks[r.p.id] || 0) + 1 : 0;
   S.round++;
   save();
   updateUI();
@@ -392,10 +396,13 @@ async function settleUp(n) {
   if (anyWin) {
     sound.fanfare(big);
     if (big) stage.confetti.burst(stage.people.john.root.position.clone().lerp(stage.people.yaz.root.position, 0.5));
-    say(big ? 'big-winner' : 'winner');
+    say(winLine(results, big));
   } else {
     sound.sadTrombone();
-    say('unlucky');
+    // A single-number bet that missed by one pocket on the wheel.
+    const i = WHEEL_ORDER.indexOf(n);
+    const neighbours = [WHEEL_ORDER[(i + 1) % 37], WHEEL_ORDER[(i + 36) % 37]];
+    say(straights.some((s) => neighbours.includes(s)) ? 'so-close' : 'unlucky');
   }
 
   // Message
@@ -411,6 +418,19 @@ async function settleUp(n) {
   await wait(1200);
   $('#tap-on').classList.remove('hidden');
   continueTimer = setTimeout(nextRound, 6500);
+}
+
+function winLine(results, big) {
+  if (big) return 'big-winner';
+  const winners = results.filter((r) => r.net > 0);
+  if (S.mode === 'versus' && winners.length === 1) {
+    const who = winners[0].p.id === 'john' ? 'papa' : 'yaz';
+    const streak = S.streaks[winners[0].p.id] || 0;
+    if (streak >= 3) return `${who}-on-fire`;
+    if (streak === 2) return `${who}-wins-again`;
+  }
+  if (S.mode === 'together' && (S.streaks.team || 0) >= 3) return Math.random() < 0.5 ? 'papa-on-fire' : 'yaz-on-fire';
+  return 'winner';
 }
 
 function nextRound() {

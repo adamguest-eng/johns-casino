@@ -29,4 +29,9 @@ export const LINES = {
   'big-winner': 'Wow! Big winner!',
   unlucky: 'Ooh, unlucky!',
   'merry-christmas': 'Merry Christmas!',
+  'so-close': 'Ooh, so close!',
+  'papa-on-fire': "Papa John, you're on fire!",
+  'yaz-on-fire': "Yaz, you're on fire!",
+  'papa-wins-again': 'Papa John wins again!',
+  'yaz-wins-again': 'Yaz wins again!',
 };
