@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="John's Casino" />
+    <meta name="theme-color" content="#12060a" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <title>John's Casino</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <div id="hud">
+      <div id="players"></div>
+      <div id="right">
+        <div id="history" aria-label="Last numbers"></div>
+        <button id="menu-btn" class="round-btn" aria-label="Menu">☰</button>
+      </div>
+    </div>
+
+    <div id="caption" class="hidden"></div>
+    <div id="banner" class="hidden"></div>
+    <div id="tap-on" class="hidden">Tap to carry on</div>
+
+    <div id="panel" class="hidden">
+      <div id="turn-bar">
+        <span id="turn"></span>
+        <span id="bet-info"></span>
+      </div>
+      <div id="board-wrap"></div>
+      <div id="controls">
+        <div id="chips"></div>
+        <div id="actions">
+          <button data-act="undo" class="act"><b>↶</b>Undo</button>
+          <button data-act="clear" class="act"><b>✕</b>Clear</button>
+          <button data-act="repeat" class="act"><b>↻</b>Same again</button>
+          <button data-act="double" class="act"><b>×2</b>Double</button>
+        </div>
+        <button id="go" class="gold-btn">SPIN</button>
+      </div>
+    </div>
+
+    <div id="title" class="screen">
+      <div class="title-card">
+        <h1>John's Casino</h1>
+        <p class="xmas" id="xmas"></p>
+        <div id="title-buttons"></div>
+        <p class="hint">Tip: add this to your Home Screen for the full-screen casino.</p>
+      </div>
+    </div>
+
+    <div id="menu" class="screen hidden">
+      <div class="title-card">
+        <h2>Menu</h2>
+        <button id="m-sound" class="menu-item"></button>
+        <button id="m-payouts" class="menu-item">How bets pay</button>
+        <button id="m-new" class="menu-item">Start a new game</button>
+        <button id="m-close" class="gold-btn">Back to the table</button>
+        <div id="payouts" class="hidden">
+          <table>
+            <tr><td>Single number</td><td>35 to 1</td></tr>
+            <tr><td>Split (on a line between 2)</td><td>17 to 1</td></tr>
+            <tr><td>Street (bottom edge, 3 numbers)</td><td>11 to 1</td></tr>
+            <tr><td>Corner (where 4 meet)</td><td>8 to 1</td></tr>
+            <tr><td>Six line (bottom corner)</td><td>5 to 1</td></tr>
+            <tr><td>Dozens and columns</td><td>2 to 1</td></tr>
+            <tr><td>Red, black, odd, even, 1-18, 19-36</td><td>1 to 1</td></tr>
+          </table>
+          <p>Single zero wheel. Tap on a line or a corner to split your bet between numbers.</p>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
